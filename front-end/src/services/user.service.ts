@@ -1,0 +1,44 @@
+import apiClient from '@/lib/apiClient';
+
+export interface UserProfile {
+  MaNguoiDung: string;
+  HoTen: string;
+  Email: string;
+  SoDienThoai: string | null;
+  AvatarUrl: string | null;
+  VaiTro: string;
+  MaNhomNguoiDung: string | null;
+  NhomNguoiDung: any | null;
+  CreatedAt: string;
+  UpdatedAt: string;
+  DeletedAt: string | null;
+}
+
+export interface UpdateProfileData {
+  HoTen?: string;
+  SoDienThoai?: string;
+  AvatarUrl?: string | null;
+  MatKhau?: string;
+}
+
+export const getMyProfile = async (): Promise<UserProfile> => {
+  const response = await apiClient.get<UserProfile>('/users/me');
+  return response.data;
+};
+
+export const updateMyProfile = async (
+  data: UpdateProfileData,
+): Promise<{ message: string; data: UserProfile }> => {
+  try {
+    const response = await apiClient.patch<{ message: string; data: UserProfile }>('/users/me', data);
+    return response.data;
+  } catch (error: any) {
+    console.error("Update profile error response:", error.response?.data);
+    throw error;
+  }
+};
+
+export const changePassword = async (data: { oldPassword: string, newPassword: string }) => {
+  const response = await apiClient.post('/auth/change-password', data);
+  return response.data;
+};
